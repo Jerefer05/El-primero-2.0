@@ -1,6 +1,6 @@
 # Contexto de Tesoria (traspaso)
 
-Este archivo resume todo lo que se hizo en la web de Tesoria hasta el 8/11/2026, para que cualquier
+Este archivo resume todo lo que se hizo en la web de Tesoria hasta el 30/11/2026, para que cualquier
 sesión nueva de Claude (o cualquier persona) pueda seguir sin perder nada.
 **Claude: leelo entero antes de tocar código o de proponer cambios.**
 
@@ -25,6 +25,7 @@ sesión nueva de Claude (o cualquier persona) pueda seguir sin perder nada.
 | Código | GitHub `Jerefer05/El-primero-2.0`, rama `main` | Jerefer05 (Martin es colaborador) |
 | Web publicada | https://tesoria.vercel.app | Vercel, equipo `jeremias15`, proyecto `tesoria` |
 | Vistas previas | `tesoria-git-<rama>-jeremias15.vercel.app` (una por cada PR) | Vercel |
+| Instagram | https://www.instagram.com/tesoriadeco/ | Lusi y Jere |
 | Base de datos, login y fotos | Supabase, proyecto **Tesoria**, id `rcboyxkkyafhiflzbroi` | Cuenta de Supabase de Martin; Jeremías invitado a la organización como Developer |
 | Aviso de pedidos al dueño | Bot de Telegram "Pedidos Tesoria" (le llega a Lusi) | Telegram de Lusi |
 | Panel del dueño | https://tesoria.vercel.app/almacen (sin link visible en la web) | Usuario de Supabase Auth con el mail de Jeremías |
@@ -47,7 +48,7 @@ Cada cambio que se mergea a `main` se publica solo en tesoria.vercel.app.
 - **Next.js 16 (App Router) + React 19 + Tailwind 4 + TypeScript.** Ojo: esta versión de Next tiene
   cambios; ver `AGENTS.md` y la documentación en `node_modules/next/dist/docs/` antes de escribir código.
 - **Supabase** (`@supabase/supabase-js`): tablas de productos, pedidos, ajustes, cupones, zonas de
-  envío, `pedido_intentos` (límite contra bots) y el bucket de Storage `fotos-pedidos`.
+  envío, `pedido_intentos` (límite contra bots) y el bucket de Storage `pedidos-fotos`.
   Permisos con RLS: las visitas solo leen productos y ajustes; solo el mail del dueño puede editar.
   Migraciones en `supabase/migrations/`.
 - **Mapa del código**: `src/app` (rutas), `src/components` (tienda), `src/components/almacen` (panel),
@@ -65,6 +66,11 @@ Cada cambio que se mergea a `main` se publica solo en tesoria.vercel.app.
 - `/api/cupon`: valida cupones (límite de 20 intentos cada 10 minutos).
 - `/pedidos`: pedido de fotos polaroid; sube varias fotos en calidad original a Supabase y manda un link por WhatsApp.
 - `/fotos/[id]`: galería de las fotos de un pedido.
+- `/arrepentimiento`: botón de arrepentimiento (Ley 24.240 art. 34 y Res. 424/2020). Sin registro; el comprador
+  ve su código de trámite (`ARR-AAMMDD-XXXXXX`) en el momento y a Lusi le llega el aviso por Telegram.
+  Límite de 3 por hora por conexión. No guarda nada en la base.
+- `/api/arrepentimiento`: recibe el formulario y manda el aviso por Telegram.
+- `/cambios-y-devoluciones` y `/privacidad`: políticas (Ley 24.240 y Ley 25.326).
 - `/almacen`: panel del dueño (ver abajo).
 - `sitemap.ts` y `robots.ts`: SEO.
 
@@ -81,6 +87,13 @@ Cada cambio que se mergea a `main` se publica solo en tesoria.vercel.app.
 9. **#11** Pedidos de fotos: varias fotos, calidad original, link en el WhatsApp (WeTransfer no sirve porque cerró su API).
 10. **#13** Lista para vender: pedidos solo desde el servidor, límite contra bots, fichas de producto con descripción, aviso si algo se agota o cambia de precio en el carrito, Analytics/Píxel preparados, SEO.
 11. **#14, #15** Skill de seguridad (`.skills/security`, comandos `/security-*`, `memory-security.md`).
+12. **#16** Informe de la auditoría de seguridad (62/100). **#17** Este documento de traspaso.
+13. **#18** (publicado el 30/11) Arreglos de seguridad: las fotos de `/pedidos` se suben con permiso firmado de
+    `/api/fotos` (tipo, peso, cantidad y 6 pedidos por hora), cupones solo desde el servidor, cabeceras de
+    seguridad (CSP en modo solo avisar), contraseña del almacén de 12 caracteres.
+14. **#19** (publicado el 30/11) Botón de arrepentimiento, cambios y devoluciones, privacidad, link a
+    "Defensa de las y los Consumidores" en el pie e Instagram de respaldo en `config.ts`.
+    Los datos legales del negocio se completan en `src/data/config.ts` → `LEGAL` (vacío = no se muestra).
 
 ## 5. Decisiones tomadas (no volver a discutirlas sin que Martin lo pida)
 
@@ -95,13 +108,22 @@ Cada cambio que se mergea a `main` se publica solo en tesoria.vercel.app.
 
 ## 6. Pendientes
 
-1. **Arreglos de la auditoría de seguridad (62/100)**. El informe está en el PR #16 (`security-report.md`, todavía abierto). Si se arreglan los 4 primeros, sube a ~87:
+1. **Terminar la seguridad**. El código del PR #18 ya está publicado. Falta, en este orden y con OK de Martin:
+   1. Aplicar en Supabase `supabase/migrations/20261108_seguridad_cupones_fotos.sql` (cierra `check_coupon`
+      al público, saca SVG del bucket `pedidos-fotos` y borra la regla que dejaba subir fotos a cualquiera).
+   2. Supabase → Authentication: activar "Leaked password protection", mínimo 12 caracteres y confirmar que
+      "Allow new users to sign up" está apagado.
+   3. Pasar la CSP de "solo avisar" a bloquear cuando se confirme que Analytics y Píxel andan bien.
+
+   Informe original (PR #16, 62/100; con los 4 primeros arreglados sube a ~87):
    1. Fotos de `/pedidos`: cualquiera puede subir sin límite; un bot podría llenar el Storage.
    2. Cupones: hay un atajo que saltea el límite de intentos.
    3. Almacén: entra solo con contraseña; activar "Leaked password protection" en Supabase Auth.
    4. Encabezados de seguridad del navegador (por ejemplo contra que otra página muestre el almacén escondido).
    5. Política de privacidad (la pide la ley argentina de datos personales).
-2. **Botón de arrepentimiento** y políticas de cambio al pie (obligatorio en tiendas online en Argentina).
+2. **Datos legales del negocio**: hecho el botón de arrepentimiento y las políticas (PR #19). Falta que el
+   cliente pase razón social, CUIT, mail, domicilio o zona de retiro y días para cambios por gusto, y cargarlos
+   en `LEGAL` (`src/data/config.ts`). Que Lusi y Jere lean y aprueben el texto de cambios y devoluciones.
 3. **Mercado Pago**: falta saber si el cliente tiene cuenta de vendedor y sacar las credenciales.
 4. **Dominio propio** (por ejemplo tesoria.com.ar en nic.ar) y Google Business.
 5. **Google Analytics y Píxel de Meta**: falta que el cliente pase los IDs (o crearlos) y cargarlos en Vercel.
@@ -111,12 +133,15 @@ Cada cambio que se mergea a `main` se publica solo en tesoria.vercel.app.
    reseñas reales y foto de Lusi y Jere, pie con políticas, arrepentimiento y contacto completo.
    Al cliente no decirle "parece IA": decirle "se parece a una web de plantilla, le falta la personalidad de la marca".
 7. **Descripciones de productos**: cargarlas en el almacén (tamaño, horas que dura, aroma, recargas).
-8. Link de Instagram en el almacén → "Pago y contacto".
+8. Instagram: cargar https://www.instagram.com/tesoriadeco/ también en el almacén → "Pago y contacto" (lo del almacén manda sobre el respaldo del código).
 9. Opcional: borrar solas las fotos de pedidos a los 60 días.
 10. **Pasar las cuentas al cliente**: lo ideal es que Vercel, Supabase y el dominio queden a nombre de Tesoria.
 11. **Seguridad del traspaso**: el token del bot de Telegram y la contraseña provisoria del almacén se escribieron en chats de Claude. Conviene generar un token nuevo en @BotFather (`/revoke`) y actualizar `TELEGRAM_BOT_TOKEN` en Vercel, y cambiar la contraseña del almacén con el botón "Contraseña".
 
 ## 7. Lo que hay que pedirle al cliente (mensaje listo)
+
+Reunión con el cliente: martes 1/12/2026. Llevar este mensaje, el precio (punto 8) y contar que la web ya
+tiene botón de arrepentimiento, políticas y mejoras de seguridad.
 
 > Hola! Para que la web se vea más profesional y genere más confianza, necesito que me pasen esto:
 >
@@ -132,8 +157,8 @@ Cada cambio que se mergea a `main` se publica solo en tesoria.vercel.app.
 > 5. ¿Los precios de la web son los de lista? Así muestro el de lista tachado y al lado el de efectivo.
 >
 > **Datos del negocio** (para el pie de la web)
-> 6. Política de cambios y devoluciones: plazo, en qué casos y quién paga el envío.
-> 7. Email de contacto, zona o dirección de retiro, horarios e Instagram.
+> 6. Política de cambios: ya hay un texto en la web (/cambios-y-devoluciones), léanlo y díganme si están de acuerdo. ¿Cuántos días dan para cambiar un producto por gusto?
+> 7. Email de contacto, zona o dirección de retiro y horarios.
 > 8. Nombre o razón social y CUIT, para el botón de arrepentimiento.
 >
 > **Gusto**

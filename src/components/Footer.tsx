@@ -1,5 +1,6 @@
+import Link from "next/link";
 import CurrentYear from "@/components/CurrentYear";
-import { STORE, whatsappLink } from "@/data/config";
+import { LEGAL, STORE, whatsappLink } from "@/data/config";
 import { getSettings } from "@/data/store";
 
 export default async function Footer() {
@@ -82,10 +83,46 @@ export default async function Footer() {
           </ul>
         </div>
       </div>
-      <p className="border-t border-white/40 px-5 py-5 text-center text-xs text-[#2E2E2E]/60">
-        © <CurrentYear /> {STORE.name}. Todos los derechos
-        reservados.
-      </p>
+      <div className="border-t border-white/40">
+        <div className="mx-auto flex max-w-6xl flex-col items-center gap-4 px-5 py-6 text-xs text-[#2E2E2E]/75 md:flex-row md:justify-between md:px-8">
+          <nav
+            aria-label="Políticas"
+            className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2"
+          >
+            <Link
+              href="/arrepentimiento"
+              className="rounded-full border border-[#6E6353] px-4 py-2 tracking-[0.12em] text-[#6E6353] uppercase transition hover:bg-[#6E6353] hover:text-[#f4eee6]"
+            >
+              Botón de arrepentimiento
+            </Link>
+            <Link href="/cambios-y-devoluciones" className="underline-offset-2 hover:underline">
+              Cambios y devoluciones
+            </Link>
+            <Link href="/privacidad" className="underline-offset-2 hover:underline">
+              Privacidad
+            </Link>
+            <a
+              href="https://www.argentina.gob.ar/node/249673"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="underline-offset-2 hover:underline"
+            >
+              Defensa de las y los Consumidores. Para reclamos ingrese aquí
+            </a>
+          </nav>
+          {(LEGAL.businessName || LEGAL.cuit) && (
+            <p className="text-center md:text-right">
+              {LEGAL.businessName}
+              {LEGAL.businessName && LEGAL.cuit ? " · " : ""}
+              {LEGAL.cuit && `CUIT ${LEGAL.cuit}`}
+            </p>
+          )}
+        </div>
+        <p className="px-5 pb-5 text-center text-xs text-[#2E2E2E]/60">
+          © <CurrentYear /> {STORE.name}. Todos los derechos
+          reservados.
+        </p>
+      </div>
     </footer>
   );
 }
