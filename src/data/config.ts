@@ -6,7 +6,7 @@ export const STORE = {
   // Si está vacío, WhatsApp deja elegir a quién enviar el mensaje.
   whatsappNumber: "5492212002543",
   // URL completa de Instagram (ej: "https://instagram.com/tesoria"). Vacío = no se muestra.
-  instagramUrl: "",
+  instagramUrl: "https://www.instagram.com/tesoriadeco/",
   freeShippingFrom: 50000,
   cashDiscount: 0.15, // 15% OFF en efectivo
   hours: "Lunes a viernes, de 10:00 a 20:00",
