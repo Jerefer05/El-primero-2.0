@@ -74,7 +74,7 @@ Cada cambio que se mergea a `main` se publica solo en tesoria.vercel.app.
 - `/almacen`: panel del dueño (ver abajo).
 - `sitemap.ts` y `robots.ts`: SEO.
 
-## 4. Qué se hizo (PRs #1 a #15, todos mergeados y publicados)
+## 4. Qué se hizo (PRs #1 a #19, todos mergeados y publicados)
 
 1. **#1** Fondo de cielo que se oscurece al bajar, nubes que se corren con el mouse, sol en tiempo real según hora y clima, "arte nostálgico" corregido.
 2. **#2** Almacén con login para cargar y editar productos (Supabase).
