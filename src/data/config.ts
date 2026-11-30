@@ -23,6 +23,19 @@ export const STORE = {
   },
 };
 
+// Datos legales del negocio. Los pide la ley de Defensa del Consumidor para
+// el botón de arrepentimiento y las políticas del pie. Completar con los datos
+// que pase el cliente; si un campo queda vacío, simplemente no se muestra.
+export const LEGAL = {
+  businessName: "", // nombre del titular o razón social
+  cuit: "", // ej: "20-12345678-9"
+  email: "", // mail de contacto para reclamos y arrepentimientos
+  address: "", // domicilio o zona de retiro (ej: "La Plata, Buenos Aires")
+  // Días para cambiar un producto por gusto (aroma, color, tamaño), sin usar.
+  // 0 = todavía no está definido y se coordina por WhatsApp.
+  exchangeDays: 0,
+};
+
 export function whatsappLink(message: string, number = STORE.whatsappNumber) {
   const base = number ? `https://wa.me/${number}` : "https://wa.me/";
   return `${base}?text=${encodeURIComponent(message)}`;

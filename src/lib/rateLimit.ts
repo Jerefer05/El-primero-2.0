@@ -10,6 +10,7 @@ export type Limit = { name: string; max: number; windowSeconds: number };
 
 export const ORDER_LIMIT: Limit = { name: "pedido", max: 5, windowSeconds: 3600 };
 export const COUPON_LIMIT: Limit = { name: "cupon", max: 20, windowSeconds: 600 };
+export const REFUND_LIMIT: Limit = { name: "arrepentimiento", max: 3, windowSeconds: 3600 };
 
 export function clientIp(request: Request) {
   const forwarded = request.headers.get("x-forwarded-for");
