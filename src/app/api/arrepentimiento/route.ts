@@ -1,11 +1,15 @@
 import { randomBytes } from "node:crypto";
 import { STORE } from "@/data/config";
 import { isValidEmail, isValidPhone, toWhatsappNumber } from "@/lib/order";
-import { allowRequest, REFUND_LIMIT } from "@/lib/rateLimit";
+import { allowRequest, type Limit } from "@/lib/rateLimit";
 
 // Botón de arrepentimiento (Ley 24.240 art. 34 y Res. 424/2020).
 // No pide registrarse: el comprador deja sus datos, recibe en el momento su
 // código de trámite y a Lusi le llega el aviso por Telegram.
+
+// Hasta 3 solicitudes por hora por conexión (definido acá para no chocar con
+// otros cambios en rateLimit.ts).
+const REFUND_LIMIT: Limit = { name: "arrepentimiento", max: 3, windowSeconds: 3600 };
 
 function text(value: unknown, max = 200) {
   return typeof value === "string" ? value.trim().slice(0, max) : "";
