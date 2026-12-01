@@ -29,7 +29,7 @@ export default function CambiosPage() {
           {LEGAL.exchangeDays > 0 ? (
             <p>
               Podés cambiar un producto por otro (aroma, color o tamaño) dentro
-              de los {LEGAL.exchangeDays} días de recibido, siempre que esté
+              de los {LEGAL.exchangeDays} días hábiles de recibido, siempre que esté
               sin usar y en su envoltorio. En este caso, el envío del cambio
               corre por tu cuenta.
             </p>

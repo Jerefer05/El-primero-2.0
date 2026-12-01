@@ -49,6 +49,16 @@ export default async function Footer() {
                 </a>
               </li>
             )}
+            {LEGAL.email && (
+              <li>
+                <a
+                  href={`mailto:${LEGAL.email}`}
+                  className="underline-offset-2 hover:underline"
+                >
+                  {LEGAL.email}
+                </a>
+              </li>
+            )}
             <li className="text-[#2E2E2E]/70">Lusi y Jere</li>
           </ul>
         </div>
@@ -60,7 +70,9 @@ export default async function Footer() {
           <p className="mt-3 text-sm leading-relaxed text-[#2E2E2E]">
             {settings.hours}
           </p>
-          <p className="mt-2 text-sm text-[#2E2E2E]/70">Argentina</p>
+          <p className="mt-2 text-sm text-[#2E2E2E]/70">
+            {LEGAL.address ? `Retiro: ${LEGAL.address}` : "Argentina"}
+          </p>
         </div>
 
         <div>
@@ -76,6 +88,7 @@ export default async function Footer() {
             )}
             <li>
               {Math.round(STORE.cashDiscount * 100)}% OFF abonando en efectivo
+              (no incluye transferencia)
             </li>
             <li className="text-[#2E2E2E]/70">
               Coordinamos el pago y el envío por WhatsApp
